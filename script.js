@@ -19,11 +19,11 @@ function initThemeToggle() {
     const toggle = document.getElementById('theme-toggle');
     if (!toggle) return;
 
-    // Check saved preference or OS preference
+    // Check saved preference or default to light mode
     const saved = localStorage.getItem('theme');
     if (saved) {
         document.documentElement.setAttribute('data-theme', saved);
-    } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+    } else {
         document.documentElement.setAttribute('data-theme', 'light');
     }
 
