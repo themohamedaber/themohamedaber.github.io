@@ -8,3 +8,6 @@ Thumbs.db
 
 # Misc
 *.log
+
+# Local analytics dashboard secrets
+_analytics/.env

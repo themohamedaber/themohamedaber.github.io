@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Portfolio analytics</title>
+    <script>
+        try { const t = localStorage.getItem('dash-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="viz-root">
+        <header class="top">
+            <div>
+                <h1>Portfolio analytics</h1>
+                <p class="sub">themohamedaber.github.io · <span id="source">loading…</span></p>
+            </div>
+            <button class="icon-btn" id="theme" type="button" aria-label="Switch theme">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
+        </header>
+
+        <p class="banner" id="demo-banner" hidden>
+            <strong>Sample data.</strong> These numbers are made up to preview the layout. Add your GoatCounter API key to <code>_analytics/.env</code> to see your real visitors.
+        </p>
+        <p class="banner banner-error" id="error" role="alert" hidden></p>
+
+        <div class="filters" role="group" aria-label="Date range">
+            <div class="seg" id="range">
+                <button type="button" data-days="7">7 days</button>
+                <button type="button" data-days="30" aria-pressed="true">30 days</button>
+                <button type="button" data-days="90">90 days</button>
+                <button type="button" data-days="365">1 year</button>
+            </div>
+            <button class="ghost-btn" id="refresh" type="button">Refresh</button>
+            <span class="updated" id="updated" aria-live="polite"></span>
+        </div>
+
+        <main id="content" class="content">
+            <section class="tiles" aria-label="Summary">
+                <article class="tile tile-hero">
+                    <h2 class="tile-label">Visits</h2>
+                    <p class="tile-value" id="kpi-visits">–</p>
+                    <p class="tile-note" id="kpi-visits-note"></p>
+                </article>
+                <article class="tile">
+                    <h2 class="tile-label">CV downloads</h2>
+                    <p class="tile-value" id="kpi-cv">–</p>
+                    <p class="tile-note">Clicks on a Resume button</p>
+                </article>
+                <article class="tile">
+                    <h2 class="tile-label">Download rate</h2>
+                    <p class="tile-value" id="kpi-rate">–</p>
+                    <p class="tile-note">CV downloads per visit</p>
+                </article>
+            </section>
+
+            <section class="card" aria-labelledby="trend-title">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title" id="trend-title">Visits and CV downloads per day</h2>
+                        <p class="card-sub" id="trend-sub"></p>
+                    </div>
+                    <ul class="legend" aria-label="Legend">
+                        <li><span class="key key-line s1" aria-hidden="true"></span>Visits</li>
+                        <li><span class="key key-line s2" aria-hidden="true"></span>CV downloads</li>
+                    </ul>
+                </div>
+                <div class="chart" id="trend" tabindex="0" role="img" aria-label="Line chart of visits and CV downloads per day. Use the left and right arrow keys to read each day."></div>
+                <details class="table-view">
+                    <summary>Show as table</summary>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th scope="col">Day</th><th scope="col">Visits</th><th scope="col">CV downloads</th></tr></thead>
+                            <tbody id="trend-table"></tbody>
+                        </table>
+                    </div>
+                </details>
+            </section>
+
+            <div class="grid">
+                <section class="card" aria-labelledby="t-ref">
+                    <h2 class="card-title" id="t-ref">Where visitors come from</h2>
+                    <ol class="bars" id="referrers"></ol>
+                </section>
+                <section class="card" aria-labelledby="t-loc">
+                    <h2 class="card-title" id="t-loc">Countries</h2>
+                    <ol class="bars" id="locations"></ol>
+                </section>
+                <section class="card" aria-labelledby="t-brw">
+                    <h2 class="card-title" id="t-brw">Browsers</h2>
+                    <ol class="bars" id="browsers"></ol>
+                </section>
+                <section class="card" aria-labelledby="t-sys">
+                    <h2 class="card-title" id="t-sys">Operating systems</h2>
+                    <ol class="bars" id="systems"></ol>
+                </section>
+                <section class="card" aria-labelledby="t-pg">
+                    <h2 class="card-title" id="t-pg">Pages and events</h2>
+                    <ol class="bars" id="pages"></ol>
+                </section>
+            </div>
+        </main>
+
+        <footer class="foot">
+            Data from GoatCounter. Visitors with ad blockers aren't counted, so treat these numbers as a minimum.
+        </footer>
+
+        <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
