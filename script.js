@@ -1,6 +1,6 @@
 /* ========================================================================
    MOHAMED ABER HASSAN — PORTFOLIO
-   JavaScript: Animations, Typing Effect, Toggle, Navigation
+   JavaScript: Theme, Typing Effect, Reveal, Navigation, Expertise Tabs
    ======================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -10,28 +10,30 @@ document.addEventListener('DOMContentLoaded', () => {
     initNavbar();
     initMobileMenu();
     initExpertiseToggle();
-    initSmoothScroll();
     initActiveNavTracking();
 });
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- THEME TOGGLE ---------- */
 function initThemeToggle() {
     const toggle = document.getElementById('theme-toggle');
     if (!toggle) return;
 
-    // Check saved preference or default to light mode
-    const saved = localStorage.getItem('theme');
-    if (saved) {
-        document.documentElement.setAttribute('data-theme', saved);
-    } else {
-        document.documentElement.setAttribute('data-theme', 'light');
+    // The saved theme is applied by an inline script in <head>; light is the default.
+    const root = document.documentElement;
+
+    function updateLabel() {
+        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+        toggle.setAttribute('aria-label', `Switch to ${next} theme`);
     }
 
+    updateLabel();
+
     toggle.addEventListener('click', () => {
-        const current = document.documentElement.getAttribute('data-theme');
-        const next = current === 'light' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
+        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* storage unavailable */ }
+        updateLabel();
     });
 }
 
@@ -39,19 +41,20 @@ function initThemeToggle() {
 function initTypingEffect() {
     const roles = [
         'QA Engineer',
-        'Full-Stack Developer',
-        'Software Engineer',
         'Test Automation Engineer',
+        'AI & LLM Evaluator',
         'Problem Solver'
     ];
 
     const roleElement = document.getElementById('role-text');
-    if (!roleElement) return;
+    // With reduced motion, keep the static first role that is already in the HTML.
+    if (!roleElement || prefersReducedMotion) return;
 
+    // The first role is already rendered, so start by deleting it.
     let roleIndex = 0;
-    let charIndex = 0;
+    let charIndex = roles[0].length;
     let isDeleting = false;
-    let isPaused = false;
+    let isPaused = true;
 
     function type() {
         const currentRole = roles[roleIndex];
@@ -87,8 +90,8 @@ function initTypingEffect() {
         }
     }
 
-    // Start after a short delay
-    setTimeout(type, 1000);
+    // Start after the first role has been on screen for a moment
+    setTimeout(type, 2500);
 }
 
 /* ---------- SCROLL REVEAL (Intersection Observer) ---------- */
@@ -98,7 +101,7 @@ function initScrollReveal() {
     if (!reveals.length) return;
 
     const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry, index) => {
+        entries.forEach((entry) => {
             if (entry.isIntersecting) {
                 // Stagger the animation for sibling reveals
                 const siblings = entry.target.parentElement?.querySelectorAll('.reveal');
@@ -127,21 +130,14 @@ function initNavbar() {
     const navbar = document.getElementById('navbar');
     if (!navbar) return;
 
-    let lastScroll = 0;
     let ticking = false;
 
     function onScroll() {
-        const currentScroll = window.scrollY;
-
-        if (currentScroll > 50) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-
-        lastScroll = currentScroll;
+        navbar.classList.toggle('scrolled', window.scrollY > 50);
         ticking = false;
     }
+
+    onScroll();
 
     window.addEventListener('scroll', () => {
         if (!ticking) {
@@ -158,87 +154,76 @@ function initMobileMenu() {
 
     if (!hamburger || !navMenu) return;
 
+    function setOpen(open) {
+        hamburger.classList.toggle('active', open);
+        navMenu.classList.toggle('active', open);
+        hamburger.setAttribute('aria-expanded', String(open));
+        hamburger.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        document.body.style.overflow = open ? 'hidden' : '';
+    }
+
     hamburger.addEventListener('click', () => {
-        hamburger.classList.toggle('active');
-        navMenu.classList.toggle('active');
-        document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+        setOpen(!navMenu.classList.contains('active'));
     });
 
     // Close menu on link click
     navMenu.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', () => {
-            hamburger.classList.remove('active');
-            navMenu.classList.remove('active');
-            document.body.style.overflow = '';
-        });
+        link.addEventListener('click', () => setOpen(false));
     });
 
-    // Close on escape key
+    // Close on Escape and return focus to the toggle
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && navMenu.classList.contains('active')) {
-            hamburger.classList.remove('active');
-            navMenu.classList.remove('active');
-            document.body.style.overflow = '';
+            setOpen(false);
+            hamburger.focus();
         }
+    });
+
+    // Reset if the viewport grows past the mobile breakpoint while open
+    window.matchMedia('(min-width: 769px)').addEventListener('change', (e) => {
+        if (e.matches) setOpen(false);
     });
 }
 
-/* ---------- EXPERTISE TOGGLE ---------- */
+/* ---------- EXPERTISE TOGGLE (accessible tabs) ---------- */
 function initExpertiseToggle() {
-    const toggleQA = document.getElementById('toggle-qa');
-    const toggleDev = document.getElementById('toggle-dev');
     const slider = document.getElementById('toggle-slider');
-    const panelQA = document.getElementById('panel-qa');
-    const panelDev = document.getElementById('panel-dev');
+    const tabs = {
+        qa: { button: document.getElementById('toggle-qa'), panel: document.getElementById('panel-qa') },
+        dev: { button: document.getElementById('toggle-dev'), panel: document.getElementById('panel-dev') }
+    };
 
-    if (!toggleQA || !toggleDev || !slider || !panelQA || !panelDev) return;
+    if (!slider || Object.values(tabs).some(t => !t.button || !t.panel)) return;
 
-    function switchMode(mode) {
-        if (mode === 'qa') {
-            toggleQA.classList.add('active');
-            toggleDev.classList.remove('active');
-            slider.classList.remove('right');
-            panelQA.classList.add('active');
-            panelDev.classList.remove('active');
-        } else {
-            toggleDev.classList.add('active');
-            toggleQA.classList.remove('active');
-            slider.classList.add('right');
-            panelDev.classList.add('active');
-            panelQA.classList.remove('active');
-        }
+    function switchMode(mode, focus = false) {
+        Object.entries(tabs).forEach(([key, { button, panel }]) => {
+            const selected = key === mode;
+            button.classList.toggle('active', selected);
+            button.setAttribute('aria-selected', String(selected));
+            button.tabIndex = selected ? 0 : -1;
+            panel.classList.toggle('active', selected);
+            panel.hidden = !selected;
+        });
+        slider.classList.toggle('right', mode === 'dev');
+        if (focus) tabs[mode].button.focus();
 
         // Re-trigger reveal animations for newly visible items
-        const activePanel = mode === 'qa' ? panelQA : panelDev;
-        activePanel.querySelectorAll('.expertise-item').forEach((item, index) => {
+        tabs[mode].panel.querySelectorAll('.expertise-item').forEach((item, index) => {
             item.classList.remove('visible');
             item.classList.add('reveal');
-            setTimeout(() => {
-                item.classList.add('visible');
-            }, index * 100);
+            setTimeout(() => item.classList.add('visible'), index * 100);
         });
     }
 
-    toggleQA.addEventListener('click', () => switchMode('qa'));
-    toggleDev.addEventListener('click', () => switchMode('dev'));
-}
-
-/* ---------- SMOOTH SCROLL ---------- */
-function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', (e) => {
-            e.preventDefault();
-            const targetId = anchor.getAttribute('href');
-            if (targetId === '#') return;
-
-            const target = document.querySelector(targetId);
-            if (target) {
-                const offset = 80; // navbar height
-                const elementPosition = target.getBoundingClientRect().top + window.scrollY;
-                window.scrollTo({
-                    top: elementPosition - offset,
-                    behavior: 'smooth'
-                });
+    Object.entries(tabs).forEach(([mode, { button }]) => {
+        button.addEventListener('click', () => switchMode(mode));
+        button.addEventListener('keydown', (e) => {
+            if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+                e.preventDefault();
+                const target = e.key === 'Home' ? 'qa'
+                    : e.key === 'End' ? 'dev'
+                    : mode === 'qa' ? 'dev' : 'qa';
+                switchMode(target, true);
             }
         });
     });
@@ -264,8 +249,9 @@ function initActiveNavTracking() {
             }
         });
     }, {
-        threshold: 0.2,
-        rootMargin: '-80px 0px -50% 0px'
+        // A thin band across the upper middle of the viewport: the section crossing it is the current one.
+        threshold: 0,
+        rootMargin: '-35% 0px -60% 0px'
     });
 
     sections.forEach(section => observer.observe(section));

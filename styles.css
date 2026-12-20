@@ -30,6 +30,9 @@
     --accent-leadership: #f472b6;
     --accent-leadership-dim: rgba(244, 114, 182, 0.12);
 
+    --accent-ai: #38bdf8;
+    --accent-ai-dim: rgba(56, 189, 248, 0.12);
+
     --text-primary: #e4e4e7;
     --text-secondary: #8b8b9e;
     --text-muted: #55556a;
@@ -82,6 +85,9 @@
 
     --accent-leadership: #db2777;
     --accent-leadership-dim: rgba(219, 39, 119, 0.1);
+
+    --accent-ai: #0369a1;
+    --accent-ai-dim: rgba(3, 105, 161, 0.1);
 
     --text-primary: #1a1a2e;
     --text-secondary: #4a4a65;
@@ -186,6 +192,41 @@ button {
 
 .text-accent {
     color: var(--accent);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 2000;
+    padding: 10px 16px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    transform: translateY(-200%);
+    transition: transform 0.2s ease;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
 }
 
 .section {
@@ -321,7 +362,7 @@ button {
     width: 100%;
 }
 
-.nav-cta {
+.nav-link.nav-cta {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -329,7 +370,7 @@ button {
     background: var(--accent-dim);
     border: 1px solid var(--border-accent);
     border-radius: var(--radius-sm);
-    color: var(--accent-light) !important;
+    color: var(--accent-light);
     font-weight: 500;
     transition: all 0.3s ease;
 }
@@ -1026,6 +1067,11 @@ button {
     color: var(--accent-featured);
 }
 
+.badge-ai {
+    background: var(--accent-ai-dim);
+    color: var(--accent-ai);
+}
+
 .timeline-title {
     font-size: 1.15rem;
     font-weight: 600;
@@ -1190,6 +1236,11 @@ button {
     gap: 24px;
 }
 
+/* The testing category is the longest list, so it gets a double-width cell. */
+.skill-category:first-child {
+    grid-column: span 2;
+}
+
 .skill-category {
     padding: 28px;
     background: var(--bg-card);
@@ -1315,6 +1366,19 @@ button {
     font-size: 0.9rem;
     color: var(--text-secondary);
     line-height: 1.7;
+}
+
+.education-extra {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.education-extra strong {
+    color: var(--text-primary);
+    font-weight: 600;
 }
 
 /* ---------- CONTACT ---------- */
@@ -1456,6 +1520,13 @@ button {
     }
 }
 
+/* Short viewports: the hero content reaches the bottom, so the scroll cue would overlap it */
+@media (max-height: 860px) {
+    .scroll-indicator {
+        display: none;
+    }
+}
+
 /* Mobile */
 @media (max-width: 768px) {
     :root {
@@ -1463,9 +1534,20 @@ button {
         --container-padding: 20px;
     }
 
-    /* Nav mobile */
+    /* Nav mobile: keep the theme toggle next to the menu button, both with 44px touch targets */
     .hamburger {
         display: flex;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 10px;
+    }
+
+    .theme-toggle {
+        margin-left: auto;
+        margin-right: 4px;
+        width: 44px;
+        height: 44px;
     }
 
     .nav-menu {
@@ -1560,6 +1642,10 @@ button {
         grid-template-columns: 1fr;
     }
 
+    .skill-category:first-child {
+        grid-column: auto;
+    }
+
     /* Timeline mobile */
     .timeline-header {
         flex-direction: column;
@@ -1605,5 +1691,25 @@ button {
 
     .toggle-slider.right {
         transform: translateY(100%);
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
     }
 }
